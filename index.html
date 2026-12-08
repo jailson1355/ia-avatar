@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assistente IA - ADS & Projetos</title>
+<style>
+body {
+  background: #0b0f19;
+  color: #f8fafc;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fundo-info {
+  text-align: center;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.assistente-widget {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 9999;
+}
+
+.balao-fala {
+  background: #1e293b;
+  border: 1px solid #38bdf8;
+  color: #f1f5f9;
+  padding: 16px 20px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 340px;
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.status-tag {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.avatar-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1e293b;
+  padding: 8px 16px 8px 8px;
+  border-radius: 50px;
+  border: 2px solid #334155;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  cursor: pointer;
+  transition: border-color 0.3s, transform 0.2s;
+}
+
+.avatar-box:hover {
+  transform: scale(1.03);
+  border-color: #38bdf8;
+}
+
+.avatar-box.ouvindo {
+  border-color: #f43f5e;
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.4);
+}
+
+.avatar-box.pensando {
+  border-color: #eab308;
+  box-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
+}
+
+.avatar-box.falando {
+  border-color: #10b981;
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+}
+
+/* ===== ANIMAÇÕES DO ROBÔ ===== */
+.avatar-svg {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #0f172a;
+  animation: flutuar 3s ease-in-out infinite;
+}
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+#luzAntena {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulsar 1.5s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}
+
+.olho {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: piscar 4s infinite;
+}
+
+@keyframes piscar {
+  0%, 96%, 100% { transform: scaleY(1); }
+  98% { transform: scaleY(0.1); }
+}
+
+.ouvindo .olho {
+  animation: arregalar 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes arregalar {
+  from { transform: scale(1); }
+  to { transform: scale(1.3); }
+}
+
+.pensando .olho {
+  animation: olhar 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes olhar {
+  from { transform: translateX(-3px); }
+  to { transform: translateX(3px); }
+}
+
+.boca {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.falando .boca {
+  animation: falarAnim 0.2s ease-in-out infinite alternate;
+}
+
+@keyframes falarAnim {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(4); }
+}
+
+.btn-texto {
+  font-weight: 600;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.input-box,
+.chave-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  width: 280px;
+}
+
+.input-box input,
+.chave-box input {
+  flex: 1;
+  min-width: 0;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  outline: none;
+}
+
+.input-box input:focus,
+.chave-box input:focus {
+  border-color: #38bdf8;
+}
+
+.input-box button,
+.chave-box button {
+  background: #38bdf8;
+  color: #0f172a;
+  border: none;
+  border-radius: 20px;
+  padding: 0 14px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.input-box button:hover,
+.chave-box button:hover {
+  background: #7dd3fc;
+}
+
+.link-chave {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  text-decoration: underline;
+}
+
+.link-chave:hover {
+  color: #38bdf8;
+}
+</style>
+</head>
+<body>
+
+<div class="fundo-info">
+  <h1>Assistente de ADS e Projetos</h1>
+  <p>Pronto no canto inferior direito.</p>
+</div>
+
+<div class="assistente-widget">
+  <div class="balao-fala" id="balao">
+    <span class="status-tag" id="statusTag">Aguardando</span>
+    <span id="textoFala">Clique no personagem para iniciar o dia!</span>
+  </div>
+
+  <div class="avatar-box" id="avatarBox" onclick="interagir()">
+    <svg class="avatar-svg" viewBox="0 0 100 100">
+      <line x1="50" y1="10" x2="50" y2="22" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="50" cy="8" r="5" fill="#38bdf8" id="luzAntena"/>
+      <rect x="20" y="22" width="60" height="58" rx="22" fill="#e2e8f0"/>
+      <rect x="27" y="32" width="46" height="38" rx="14" fill="#0f172a"/>
+      <ellipse class="olho" cx="40" cy="47" rx="4.5" ry="6" fill="#38bdf8" id="olhoEsq"/>
+      <ellipse class="olho" cx="60" cy="47" rx="4.5" ry="6" fill="#38bdf8" id="olhoDir"/>
+      <ellipse class="boca" cx="50" cy="60" rx="7" ry="2" fill="#38bdf8" id="boca"/>
+    </svg>
+    <span class="btn-texto" id="btnLabel">Falar com IA</span>
+  </div>
+
+  <div class="input-box">
+    <input type="text" id="campoTexto" placeholder="Ou digite sua dúvida de ADS..." onkeypress="verificarEnter(event)">
+    <button onclick="enviarTexto()">Enviar</button>
+  </div>
+
+  <button class="link-chave" onclick="alternarChave()">🔑 Configurar chave</button>
+  <div class="chave-box" id="chaveBox" style="display:none;">
+    <input type="password" id="campoChave" placeholder="Cole sua chave da API">
+    <button onclick="salvarChaveDoCampo()">Salvar</button>
+  </div>
+</div>
+
+<script>
+// Mostra qualquer erro de JavaScript no balão, para nunca ficar invisível
+window.addEventListener('error', function (e) {
+  var t = document.getElementById('textoFala');
+  if (t) t.innerText = 'Erro no código: ' + e.message;
+});
+
+// ===== CONFIGURAÇÃO =====
+// Se a API reclamar do modelo, confira o nome atual na documentação do Gemini e troque aqui.
+const MODELO = "gemini-3.5-flash-lite";
+
+// ===== CHAVE DA API =====
+let chaveEmMemoria = "";
+
+function lerChave() {
+  try {
+    return localStorage.getItem("gemini_api_key") || chaveEmMemoria;
+  } catch (e) {
+    return chaveEmMemoria;
+  }
+}
+
+function guardarChave(chave) {
+  chaveEmMemoria = chave;
+  try {
+    localStorage.setItem("gemini_api_key", chave);
+  } catch (e) {
+    // sem armazenamento: a chave vale só até recarregar a página
+  }
+}
+
+// ===== ELEMENTOS =====
+const avatarBox = document.getElementById('avatarBox');
+const textoFala = document.getElementById('textoFala');
+const statusTag = document.getElementById('statusTag');
+const btnLabel = document.getElementById('btnLabel');
+const luzAntena = document.getElementById('luzAntena');
+const olhoEsq = document.getElementById('olhoEsq');
+const olhoDir = document.getElementById('olhoDir');
+const boca = document.getElementById('boca');
+const campoTexto = document.getElementById('campoTexto');
+const chaveBox = document.getElementById('chaveBox');
+const campoChave = document.getElementById('campoChave');
+
+// ===== RECONHECIMENTO DE VOZ =====
+let recognition = null;
+try {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+  }
+} catch (e) {
+  recognition = null;
+}
+
+let jaSaudou = false;
+let falaAtual = null;
+let timerFalaSimulada = null;
+let tentandoOuvir = false;
+
+// ===== CHAVE: INTERFACE =====
+function alternarChave() {
+  chaveBox.style.display = (chaveBox.style.display === 'none') ? 'flex' : 'none';
+  if (chaveBox.style.display === 'flex') campoChave.focus();
+}
+
+function salvarChaveDoCampo() {
+  const chave = campoChave.value.trim();
+  if (!chave) {
+    textoFala.innerText = "Cole a chave no campo antes de salvar.";
+    return;
+  }
+  guardarChave(chave);
+  campoChave.value = "";
+  chaveBox.style.display = 'none';
+  textoFala.innerText = "Chave salva! Clique no robô para falar ou digite sua pergunta.";
+}
+
+// ===== ESTADOS DO ROBÔ =====
+function mudarCorRosto(cor) {
+  luzAntena.setAttribute('fill', cor);
+  olhoEsq.setAttribute('fill', cor);
+  olhoDir.setAttribute('fill', cor);
+  boca.setAttribute('fill', cor);
+}
+
+function voltarAoNormal() {
+  avatarBox.classList.remove('ouvindo', 'falando', 'pensando');
+  mudarCorRosto('#38bdf8');
+  statusTag.innerText = "Pronto";
+  btnLabel.innerText = "Perguntar";
+}
+
+function estadoPensando(pergunta) {
+  avatarBox.classList.remove('ouvindo', 'falando');
+  avatarBox.classList.add('pensando');
+  mudarCorRosto('#eab308');
+  statusTag.innerText = "Analisando...";
+  btnLabel.innerText = "Pensando...";
+  textoFala.innerText = '"' + pergunta + '"';
+}
+
+function estadoFalando() {
+  avatarBox.classList.remove('ouvindo', 'pensando');
+  avatarBox.classList.add('falando');
+  mudarCorRosto('#10b981');
+  statusTag.innerText = "Respondendo...";
+  btnLabel.innerText = "Falando...";
+}
+
+function obterSaudacao() {
+  const hora = new Date().getHours();
+  if (hora >= 5 && hora < 12) return "Bom dia! Tudo pronto por aqui. Qual projeto ou código vamos analisar hoje?";
+  if (hora >= 12 && hora < 18) return "Boa tarde! Precisa de ajuda com algum sistema, arquitetura ou tarefa agora?";
+  return "Boa noite! Vamos revisar algum projeto ou tirar dúvidas de desenvolvimento?";
+}
+
+// ===== VOZ DO ROBÔ =====
+function falar(texto, ouvirDepois = false) {
+  clearTimeout(timerFalaSimulada);
+
+  // Sem voz no navegador: o robô "fala" mexendo a boca por um tempo
+  if (!('speechSynthesis' in window)) {
+    estadoFalando();
+    timerFalaSimulada = setTimeout(function () {
+      voltarAoNormal();
+      if (ouvirDepois) ouvirUsuario();
+    }, Math.min(8000, 1500 + texto.length * 50));
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = 'pt-BR';
+  fala.rate = 1.1;
+  falaAtual = fala;
+
+  const finalizar = function () {
+    if (fala !== falaAtual) return;
+    voltarAoNormal();
+    if (ouvirDepois) ouvirUsuario();
+  };
+
+  fala.onend = finalizar;
+  fala.onerror = finalizar;
+
+  estadoFalando();
+  window.speechSynthesis.speak(fala);
+}
+
+function interagir() {
+  if (!jaSaudou) {
+    const msg = obterSaudacao();
+    textoFala.innerText = msg;
+    jaSaudou = true;
+    falar(msg, true);
+  } else {
+    ouvirUsuario();
+  }
+}
+
+// ===== OUVIR O USUÁRIO (com teste do microfone) =====
+async function ouvirUsuario() {
+  if (!recognition) {
+    textoFala.innerText = "Reconhecimento de voz não suportado neste navegador. Abra no Chrome ou no Edge, ou digite abaixo.";
+    voltarAoNormal();
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    textoFala.innerText = "O microfone só funciona em página segura (HTTPS) ou em localhost. Abra o projeto pelo Live Server.";
+    voltarAoNormal();
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    textoFala.innerText = "Este navegador não permite acessar o microfone. Use o Chrome ou o Edge.";
+    voltarAoNormal();
+    return;
+  }
+
+  // Primeiro confirma se o navegador consegue acessar o microfone
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(function (t) { t.stop(); });
+  } catch (e) {
+    const motivos = {
+      NotAllowedError: "O microfone foi bloqueado. Clique no cadeado ao lado do endereço, permita o microfone e recarregue a página.",
+      NotFoundError: "O navegador não encontrou nenhum microfone neste notebook.",
+      NotReadableError: "Outro programa (Zoom, Teams, Meet) está usando o microfone. Feche e tente de novo."
+    };
+    textoFala.innerText = (motivos[e.name] || "Não consegui acessar o microfone.") + " (" + e.name + ")";
+    voltarAoNormal();
+    return;
+  }
+
+  try {
+    tentandoOuvir = true;
+    recognition.start();
+    avatarBox.classList.remove('falando', 'pensando');
+    avatarBox.classList.add('ouvindo');
+    mudarCorRosto('#f43f5e');
+    statusTag.innerText = "Ouvindo você...";
+    btnLabel.innerText = "Pode falar...";
+    textoFala.innerText = "Estou ouvindo... pode falar.";
+  } catch (e) {
+    tentandoOuvir = false;
+    textoFala.innerText = "Não consegui iniciar a gravação da fala. (" + (e.name || e.message) + ")";
+    voltarAoNormal();
+  }
+}
+
+if (recognition) {
+  recognition.onresult = async function (evento) {
+    let pergunta = "";
+    for (let i = evento.resultIndex; i < evento.results.length; i++) {
+      if (evento.results[i].isFinal) {
+        pergunta += evento.results[i][0].transcript;
+      }
+    }
+    pergunta = pergunta.trim();
+    if (!pergunta) return;
+
+    tentandoOuvir = false;
+    estadoPensando(pergunta);
+    await perguntarParaIA(pergunta);
+  };
+
+  recognition.onstart = function () {
+    tentandoOuvir = true;
+  };
+
+  recognition.onspeechstart = function () {
+    statusTag.innerText = "Captando sua voz...";
+    textoFala.innerText = "Te ouço. Pode terminar a frase.";
+  };
+
+  recognition.onerror = function (evento) {
+    tentandoOuvir = false;
+    voltarAoNormal();
+    statusTag.innerText = "Ops!";
+    btnLabel.innerText = "Tentar de novo";
+
+    const motivos = {
+      'not-allowed': "O microfone está bloqueado. Clique no cadeado ao lado do endereço e permita o microfone.",
+      'service-not-allowed': "O navegador bloqueou o reconhecimento de voz. Use o Chrome ou o Edge e abra pelo Live Server.",
+      'no-speech': "Não ouvi nenhuma voz. Fale logo depois que a borda ficar vermelha.",
+      'audio-capture': "Não encontrei um microfone. Confira se ele está ligado e selecionado.",
+      'network': "O reconhecimento de voz precisa de internet e não conseguiu conectar."
+    };
+
+    textoFala.innerText = (motivos[evento.error] || "Erro desconhecido") + " (código: " + evento.error + ")";
+  };
+
+  recognition.onend = function () {
+    avatarBox.classList.remove('ouvindo');
+    if (tentandoOuvir) {
+      tentandoOuvir = false;
+      voltarAoNormal();
+      statusTag.innerText = "Sem resposta";
+      btnLabel.innerText = "Tentar de novo";
+      textoFala.innerText = "A gravação terminou sem reconhecer palavras. Clique no robô e fale mais perto do microfone.";
+    }
+  };
+}
+
+// ===== TEXTO =====
+function verificarEnter(evento) {
+  if (evento.key === 'Enter') {
+    enviarTexto();
+  }
+}
+
+async function enviarTexto() {
+  const pergunta = campoTexto.value.trim();
+  if (!pergunta) return;
+
+  campoTexto.value = "";
+  jaSaudou = true;
+  estadoPensando(pergunta);
+  await perguntarParaIA(pergunta);
+}
+
+// ===== IA =====
+async function perguntarParaIA(textoUsuario) {
+  const chave = lerChave();
+
+  if (!chave) {
+    const aviso = "Você ainda não colocou sua chave da API. Clique em Configurar chave, logo abaixo.";
+    textoFala.innerText = aviso;
+    voltarAoNormal();
+    chaveBox.style.display = 'flex';
+    return;
+  }
+
+  try {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODELO + ":generateContent";
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': chave
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: "Você é um assistente virtual especialista em Análise e Desenvolvimento de Sistemas (ADS) e gestão de projetos. Ajude o usuário com clareza, visão prática e foco em boas práticas, arquitetura, requisitos, banco de dados, código e organização de projetos. Responda de forma curta, direta e natural, sem usar asteriscos, listas complexas ou formatação markdown, pois o texto será lido em voz alta. Pergunta: " + textoUsuario
+          }]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error((data.error && data.error.message) || ("Erro HTTP " + response.status));
+    }
+
+    const respostaIA = data.candidates && data.candidates[0] && data.candidates[0].content &&
+      data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
+    if (!respostaIA) {
+      throw new Error("A API não retornou uma resposta válida.");
+    }
+
+    textoFala.innerText = respostaIA;
+    falar(respostaIA, false);
+  } catch (erro) {
+    console.error("Erro na API:", erro);
+    voltarAoNormal();
+    textoFala.innerText = "Tive um problema para falar com o servidor. (" + erro.message + ")";
+  }
+}
+
+// ===== INÍCIO =====
+statusTag.innerText = "Online";
+textoFala.innerText = obterSaudacao() + " (Clique no personagem para ativar o áudio)";
+</script>
+
+</body>
+</html>
